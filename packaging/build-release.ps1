@@ -1,8 +1,8 @@
 # Builds the release files into $OutDir:
-#   TinyWebView-<ver>-win-x64.zip  TinyWebView.exe (single file), TinyWebViewHost.dll, README.md, LICENSE
+#   TinyWebView-<ver>-win-x64.zip  TinyWebView.exe (single file), TinyWebViewHost\<tfm>\TinyWebViewHost.dll, README.md, LICENSE
 #   TinyWebView-<ver>-x64.msix     signed MSIX package of the viewer
 #   TinyWebView-<ver>.cer          the public certificate, when the package was signed with a self-signed one
-#   TinyWebView.<ver>.nupkg        NuGet package: TinyWebViewHost.dll and TinyWebView.exe
+#   TinyWebView.<ver>.nupkg        NuGet package: TinyWebViewHost.dll (net8.0 to net11.0) and TinyWebView.exe
 #
 # Signing: if MSIX_CERTIFICATE (base64 of a .pfx) and MSIX_CERTIFICATE_PASSWORD are set, that certificate
 # is used. Otherwise a self-signed certificate (CN=TinyWebView) is made for this run and removed again.
@@ -33,12 +33,19 @@ $OutDir = (Resolve-Path $OutDir).Path
 
 # ---- build ----
 Invoke-Tool dotnet publish src\TinyWebView.csproj -c Release -o "$work\app"
-Invoke-Tool dotnet publish src\Client\TinyWebViewHost.csproj -c Release -o "$work\host"
+$hostTfms = (([xml](Get-Content src\Client\TinyWebViewHost.csproj)).Project.PropertyGroup.TargetFrameworks | Where-Object { $_ } | Select-Object -First 1).Trim() -split ';'
+foreach ($tfm in $hostTfms) {
+    Invoke-Tool dotnet publish src\Client\TinyWebViewHost.csproj -c Release -f $tfm -o "$work\host\$tfm"
+}
 
 # ---- zip ----
 $zipDir = "$work\zip"
 New-Item -ItemType Directory -Force $zipDir | Out-Null
-Copy-Item "$work\app\TinyWebView.exe", "$work\host\TinyWebViewHost.dll", README.md, LICENSE $zipDir
+Copy-Item "$work\app\TinyWebView.exe", README.md, LICENSE $zipDir
+foreach ($tfm in $hostTfms) {
+    New-Item -ItemType Directory -Force "$zipDir\TinyWebViewHost\$tfm" | Out-Null
+    Copy-Item "$work\host\$tfm\TinyWebViewHost.dll" "$zipDir\TinyWebViewHost\$tfm"
+}
 $zip = Join-Path $OutDir "TinyWebView-$version-win-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path "$zipDir\*" -DestinationPath $zip

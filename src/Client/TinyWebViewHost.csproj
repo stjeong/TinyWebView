@@ -5,13 +5,14 @@
        shipped next to the program. -->
   <PropertyGroup>
     <OutputType>Library</OutputType>
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- One TinyWebViewHost.dll for each .NET version; the NuGet package holds all of them. -->
+    <TargetFrameworks>net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
     <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TinyWebViewClient</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
   </PropertyGroup>
 
   <!-- Single-file output: only TinyWebViewHost.dll (debug info inside it, no deps.json, no pdb). -->
