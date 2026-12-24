@@ -168,7 +168,12 @@ git tag v1.0.6
 git push origin v1.0.6
 ```
 
-nuget.org에 올리려면 저장소 시크릿 `NUGET_API_KEY`(nuget.org에서 만든 API 키)를 설정합니다. 없으면 NuGet 배포는 경고만 남기고 건너뜁니다.
+nuget.org 배포는 API 키 없이 [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)으로 합니다. 워크플로가 GitHub OIDC 토큰을 nuget.org에서 1시간짜리 임시 키로 바꿔 올립니다. 처음 한 번 다음을 설정합니다.
+
+1. nuget.org에서 사용자 이름 → **Trusted Publishing** → 정책 추가: Repository Owner `stjeong`, Repository `TinyWebView`, Workflow File `release.yml`, Environment는 비워 둡니다.
+2. 저장소 시크릿 `NUGET_USER`에 nuget.org 사용자 이름(프로필 이름, 이메일 아님)을 넣습니다.
+
+`NUGET_USER`가 없으면 NuGet 배포는 경고만 남기고 건너뜁니다.
 
 자체 인증서로 서명하려면 저장소 시크릿 `MSIX_CERTIFICATE`(`.pfx`의 base64)와 `MSIX_CERTIFICATE_PASSWORD`를 설정합니다. 없으면 실행할 때마다 자체 서명 인증서(`CN=TinyWebView`)를 만들어 서명합니다.
 

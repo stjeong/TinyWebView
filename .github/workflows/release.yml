@@ -2,8 +2,12 @@
 # artifacts. Pushing a tag v<Version> (the <Version> of src/TinyWebView.csproj, e.g. v1.0.6) also
 # publishes the NuGet package "TinyWebView" to nuget.org and creates a GitHub release with the files.
 #
-# NuGet: set the repository secret NUGET_API_KEY (an API key from nuget.org with push rights for
-# TinyWebView). Without it the push is skipped with a warning.
+# NuGet uses Trusted Publishing (no long-lived API key):
+#   https://learn.microsoft.com/nuget/nuget-org/trusted-publishing
+#   1. On nuget.org: your user name > Trusted Publishing > add a policy with
+#      Repository Owner: stjeong, Repository: TinyWebView, Workflow File: release.yml, Environment: (empty).
+#   2. Set the repository secret NUGET_USER to your nuget.org user name (profile name, not the e-mail).
+#   Without NUGET_USER the push is skipped with a warning.
 #
 # MSIX signing: set the repository secrets MSIX_CERTIFICATE (base64 of a .pfx) and
 # MSIX_CERTIFICATE_PASSWORD to sign with your own certificate. Without them the package is signed
@@ -17,12 +21,15 @@ on:
   pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write   # create the GitHub release
+      id-token: write   # GitHub OIDC token for NuGet Trusted Publishing
+    env:
+      NUGET_USER: ${{ secrets.NUGET_USER }}
+      IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -30,7 +37,7 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
-      - name: Build zip and msix
+      - name: Build zip, msix and nupkg
         id: build
         shell: pwsh
         env:
@@ -44,31 +51,43 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
-      - name: Publish to NuGet
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Check the tag
+        if: env.IS_RELEASE == 'true'
         shell: pwsh
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
           VERSION: ${{ steps.build.outputs.version }}
         run: |
           if ($env:GITHUB_REF_NAME -ne "v$env:VERSION") {
             throw "Tag $env:GITHUB_REF_NAME does not match the csproj Version $env:VERSION"
           }
-          if (-not $env:NUGET_API_KEY) {
-            Write-Host "::warning::NUGET_API_KEY is not set: the package was not published to nuget.org."
-            exit 0
-          }
+
+      # Short-lived (1 hour) API key from nuget.org for this run, in exchange for the OIDC token.
+      - name: NuGet login (Trusted Publishing)
+        id: nuget-login
+        if: env.IS_RELEASE == 'true' && env.NUGET_USER != ''
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to NuGet
+        if: env.IS_RELEASE == 'true' && env.NUGET_USER != ''
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
           dotnet nuget push "artifacts/TinyWebView.$env:VERSION.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
           if ($LASTEXITCODE -ne 0) { throw "dotnet nuget push failed" }
 
+      - name: NuGet not configured
+        if: env.IS_RELEASE == 'true' && env.NUGET_USER == ''
+        shell: pwsh
+        run: Write-Host "::warning::NUGET_USER is not set, so the package was not published to nuget.org (see the comments at the top of release.yml)."
+
       - name: Create GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: env.IS_RELEASE == 'true'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.build.outputs.version }}
-        run: |
-          if ($env:GITHUB_REF_NAME -ne "v$env:VERSION") {
-            throw "Tag $env:GITHUB_REF_NAME does not match the csproj Version $env:VERSION"
-          }
-          gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts).FullName --title "TinyWebView $env:VERSION" --generate-notes
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts).FullName --title "TinyWebView $env:VERSION" --generate-notes
