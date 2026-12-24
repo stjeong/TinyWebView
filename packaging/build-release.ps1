@@ -1,5 +1,5 @@
 # Builds the release files into $OutDir:
-#   TinyWebView-<ver>-win-x64.zip  TinyWebView.exe (single file), TinyWebViewHost.dll, README.md
+#   TinyWebView-<ver>-win-x64.zip  TinyWebView.exe (single file), TinyWebViewHost.dll, README.md, LICENSE
 #   TinyWebView-<ver>-x64.msix     signed MSIX package of the viewer
 #   TinyWebView-<ver>.cer          the public certificate, when the package was signed with a self-signed one
 #   TinyWebView.<ver>.nupkg        NuGet package: TinyWebViewHost.dll and TinyWebView.exe
@@ -38,7 +38,7 @@ Invoke-Tool dotnet publish src\Client\TinyWebViewHost.csproj -c Release -o "$wor
 # ---- zip ----
 $zipDir = "$work\zip"
 New-Item -ItemType Directory -Force $zipDir | Out-Null
-Copy-Item "$work\app\TinyWebView.exe", "$work\host\TinyWebViewHost.dll", README.md $zipDir
+Copy-Item "$work\app\TinyWebView.exe", "$work\host\TinyWebViewHost.dll", README.md, LICENSE $zipDir
 $zip = Join-Path $OutDir "TinyWebView-$version-win-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path "$zipDir\*" -DestinationPath $zip

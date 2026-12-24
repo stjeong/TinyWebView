@@ -16,7 +16,7 @@ WebView2나 CEF처럼 큰 런타임을 설치하지 않아도 되고, .NET과 GD
 
 | 파일 | 내용 |
 | --- | --- |
-| `TinyWebView-<버전>-win-x64.zip` | `TinyWebView.exe`(단일 파일), `TinyWebViewHost.dll`, `README.md`. 압축을 풀어 바로 실행합니다. |
+| `TinyWebView-<버전>-win-x64.zip` | `TinyWebView.exe`(단일 파일), `TinyWebViewHost.dll`, `README.md`, `LICENSE`. 압축을 풀어 바로 실행합니다. |
 | `TinyWebView-<버전>-x64.msix` | 설치 패키지. 시작 메뉴에 등록되고, `.html` / `.htm`의 "연결 프로그램"에 나옵니다. |
 | `TinyWebView-<버전>.cer` | MSIX에 서명한 자체 서명 인증서 |
 
@@ -185,3 +185,7 @@ nuget.org에 올리려면 저장소 시크릿 `NUGET_API_KEY`(nuget.org에서 �
 | `src/TinyWebView.ico` | 프로그램 아이콘 (`tools/make-icon.ps1`로 생성) |
 | `packaging/` | MSIX 매니페스트와 로고, 릴리스 파일을 만드는 스크립트 |
 | `.github/workflows/release.yml` | GitHub Actions 빌드와 릴리스 |
+
+## 라이선스
+
+[MIT 라이선스](LICENSE)를 따릅니다.
