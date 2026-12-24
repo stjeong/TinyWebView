@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TinyWebViewHost.dll: the host control (TinyWebViewHost) and the protocol, for programs that
+       reference a DLL instead of compiling the two source files. TinyWebView.exe still has to be
+       shipped next to the program. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TinyWebViewClient</RootNamespace>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- Single-file output: only TinyWebViewHost.dll (debug info inside it, no deps.json, no pdb). -->
+  <PropertyGroup>
+    <DebugType>embedded</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.myide/
+*.user
+requirements.txt
+.claude.conv.*
+.claude/
+artifacts/
+obj-release/

@@ -1,0 +1,54 @@
+# Builds TinyWebView on every push and pull request and keeps the zip / msix as workflow artifacts.
+# Pushing a tag v<Version> (the <Version> of src/TinyWebView.csproj, e.g. v1.0.5) also creates a
+# GitHub release with those files.
+#
+# MSIX signing: set the repository secrets MSIX_CERTIFICATE (base64 of a .pfx) and
+# MSIX_CERTIFICATE_PASSWORD to sign with your own certificate. Without them the package is signed
+# with a self-signed certificate made for the run, and its .cer is attached to the release.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build zip and msix
+        id: build
+        shell: pwsh
+        env:
+          MSIX_CERTIFICATE: ${{ secrets.MSIX_CERTIFICATE }}
+          MSIX_CERTIFICATE_PASSWORD: ${{ secrets.MSIX_CERTIFICATE_PASSWORD }}
+        run: ./packaging/build-release.ps1 -OutDir artifacts
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: TinyWebView-${{ steps.build.outputs.version }}
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          if ($env:GITHUB_REF_NAME -ne "v$env:VERSION") {
+            throw "Tag $env:GITHUB_REF_NAME does not match the csproj Version $env:VERSION"
+          }
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts).FullName --title "TinyWebView $env:VERSION" --generate-notes
