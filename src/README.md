@@ -46,7 +46,7 @@ dotnet build -c Release
 .\bin\Release\net8.0-windows\TinyWebView.exe 문서.html
 ```
 
-단일 파일로 배포: `dotnet publish -c Release` → `bin\Release\net8.0-windows\win-x64\publish\TinyWebView.exe` 하나(.NET 데스크톱 런타임 8 이상 필요).
+단일 파일로 배포: `dotnet publish -c Release -f <대상>` → `bin\Release\<대상>\win-x64\publish\TinyWebView.exe` 하나(대상: `net8.0-windows` ~ `net11.0-windows`, 그 버전 이상의 .NET 데스크톱 런타임 필요).
 
 호스트 컨트롤 DLL: `dotnet publish Client\TinyWebViewHost.csproj -c Release -f <대상>` → `Client\bin\Release\<대상>\publish\TinyWebViewHost.dll` 하나(대상: `net8.0-windows` ~ `net11.0-windows`). 두 소스 파일을 넣는 대신 이 DLL을 참조해도 됩니다.
 

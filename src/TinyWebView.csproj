@@ -4,8 +4,8 @@
        program's window (see Client\TinyWebViewHost.cs). Without arguments it runs as a stand-alone viewer. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- .NET 8 so that it runs on any installed .NET 8 or later runtime (RollForward Major). -->
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- One TinyWebView.exe for each .NET version. With RollForward Major each also runs on any later runtime. -->
+    <TargetFrameworks>net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
     <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
@@ -14,14 +14,14 @@
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>TinyWebView</RootNamespace>
-    <Version>1.0.7</Version>
+    <Version>1.0.8</Version>
     <!-- Client\ is also a project of its own (TinyWebViewHost.csproj): keep its build output out. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);Client\bin\**;Client\obj\**;Client\*.csproj</DefaultItemExcludes>
     <ApplicationIcon>TinyWebView.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!-- dotnet publish: one TinyWebView.exe (uses the installed .NET Desktop Runtime).
-       The build output stays in bin\<Configuration>\net8.0-windows\ as before. -->
+       The build output stays in bin\<Configuration>\<target framework>\. Publish one target at a time (-f). -->
   <PropertyGroup>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>

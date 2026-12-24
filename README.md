@@ -16,8 +16,8 @@ WebView2나 CEF처럼 큰 런타임을 설치하지 않아도 되고, .NET과 GD
 
 | 파일 | 내용 |
 | --- | --- |
-| `TinyWebView-<버전>-win-x64.zip` | `TinyWebView.exe`(단일 파일), `TinyWebViewHost\<대상>\TinyWebViewHost.dll`(.NET 8 / 9 / 10 / 11용), `README.md`, `LICENSE`. 압축을 풀어 바로 실행합니다. |
-| `TinyWebView-<버전>-x64.msix` | 설치 패키지. 시작 메뉴에 등록되고, `.html` / `.htm`의 "연결 프로그램"에 나옵니다. |
+| `TinyWebView-<버전>-win-x64.zip` | `net8.0-windows` / `net9.0-windows` / `net10.0-windows` / `net11.0-windows` 폴더마다 `TinyWebView.exe`(단일 파일)와 `TinyWebViewHost.dll`, 그리고 `README.md`, `LICENSE`. 설치된 .NET 버전의 폴더를 골라 바로 실행합니다(모르면 `net8.0-windows`). |
+| `TinyWebView-<버전>-x64.msix` | 설치 패키지(.NET 8용 뷰어, 8 이상 어느 런타임에서나 실행). 시작 메뉴에 등록되고, `.html` / `.htm`의 "연결 프로그램"에 나옵니다. |
 | `TinyWebView-<버전>.cer` | MSIX에 서명한 자체 서명 인증서 |
 
 MSIX가 자체 서명 인증서로 서명된 경우, 설치 전에 관리자 PowerShell에서 인증서를 한 번 신뢰하도록 등록합니다.
@@ -132,16 +132,16 @@ WinForms가 아닌 프로그램은 `TinyWebViewProtocol.cs`의 규약만 따르�
 
 ```powershell
 dotnet build TinyWebView.sln -c Release
-.\src\bin\Release\net8.0-windows\TinyWebView.exe 문서.html
+.\src\bin\Release\net8.0-windows\TinyWebView.exe 문서.html   # net9.0-windows, net10.0-windows, net11.0-windows도 있음
 ```
 
 ### 단일 파일로 배포
 
 ```powershell
-dotnet publish src\TinyWebView.csproj -c Release
+dotnet publish src\TinyWebView.csproj -c Release -f net8.0-windows
 ```
 
-`src\bin\Release\net8.0-windows\win-x64\publish\TinyWebView.exe` 파일 하나만 만들어집니다(약 360KB). 실행하려면 .NET 데스크톱 런타임 8 이상이 설치되어 있어야 합니다. .NET 8이 있으면 .NET 8에서, 없으면 설치된 더 새 런타임(9, 10, 11 …)에서 실행됩니다(`RollForward=Major`).
+뷰어는 `net8.0-windows`, `net9.0-windows`, `net10.0-windows`, `net11.0-windows`용으로 빌드할 수 있고, 각각 `src\bin\Release\<대상>\win-x64\publish\TinyWebView.exe` 파일 하나만 만들어집니다(약 280~370KB). 실행하려면 그 .NET 버전 이상의 데스크톱 런타임이 필요합니다. 같은 버전이 없으면 설치된 더 새 런타임에서 실행됩니다(`RollForward=Major`).
 
 호스트 컨트롤 DLL:
 
@@ -159,7 +159,7 @@ pwsh packaging\build-release.ps1 -OutDir artifacts
 
 `artifacts`에 zip, 서명된 msix, (자체 서명이면) cer, nupkg를 만듭니다. Windows SDK(`makeappx.exe`, `signtool.exe`)가 필요합니다.
 
-NuGet 패키지 `TinyWebView.<버전>.nupkg`도 함께 만듭니다. 패키지에는 .NET 8 / 9 / 10 / 11용 `TinyWebViewHost.dll`(`lib/<대상>/`, 프로그램의 대상에 맞는 것이 자동으로 선택됨), 단일 파일 `TinyWebView.exe`(`viewer/`), 그리고 exe를 참조한 프로그램의 출력 폴더로 복사하는 `build/TinyWebView.targets`가 들어 있습니다.
+NuGet 패키지 `TinyWebView.<버전>.nupkg`도 함께 만듭니다. 패키지에는 .NET 8 / 9 / 10 / 11용 `TinyWebViewHost.dll`(`lib/<대상>/`, 프로그램의 대상에 맞는 것이 자동으로 선택됨), .NET 8 / 9 / 10 / 11용 단일 파일 `TinyWebView.exe`(`viewer/<대상>/`), 그리고 그중 프로그램의 .NET 버전에 맞는 exe(프로그램보다 새 버전은 고르지 않음, .NET 12 프로그램이면 .NET 11용)를 출력 폴더로 복사하는 `build/TinyWebView.targets`가 들어 있습니다.
 
 GitHub Actions(`.github/workflows/release.yml`)는 push와 pull request마다 같은 스크립트로 빌드해 결과를 워크플로 아티팩트로 남깁니다. `src/TinyWebView.csproj`의 `<Version>`과 같은 태그(예: `v1.0.6`)를 push하면 nuget.org에 패키지를 올리고, GitHub 릴리스를 만들어 파일을 올립니다.
 

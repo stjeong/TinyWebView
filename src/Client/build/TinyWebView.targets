@@ -1,8 +1,18 @@
 <Project>
   <!-- From the TinyWebView NuGet package: copies the viewer, TinyWebView.exe, next to the program
-       that references the package. TinyWebViewHost starts it from there by default. -->
+       that references the package. TinyWebViewHost starts it from there by default.
+       The package has a viewer for .NET 8, 9, 10 and 11; the newest one that is not newer than the
+       program's own .NET version is used (a .NET 12 program gets the .NET 11 viewer). -->
+  <PropertyGroup>
+    <_TinyWebViewNetVersion Condition="'$(TargetFramework)' != ''">$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)'))</_TinyWebViewNetVersion>
+    <_TinyWebViewNetVersion Condition="'$(_TinyWebViewNetVersion)' == ''">8.0</_TinyWebViewNetVersion>
+    <_TinyWebViewViewerTfm>net8.0-windows</_TinyWebViewViewerTfm>
+    <_TinyWebViewViewerTfm Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(_TinyWebViewNetVersion)', '9.0'))">net9.0-windows</_TinyWebViewViewerTfm>
+    <_TinyWebViewViewerTfm Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(_TinyWebViewNetVersion)', '10.0'))">net10.0-windows</_TinyWebViewViewerTfm>
+    <_TinyWebViewViewerTfm Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(_TinyWebViewNetVersion)', '11.0'))">net11.0-windows</_TinyWebViewViewerTfm>
+  </PropertyGroup>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)..\viewer\TinyWebView.exe"
+    <None Include="$(MSBuildThisFileDirectory)..\viewer\$(_TinyWebViewViewerTfm)\TinyWebView.exe"
           Link="TinyWebView.exe"
           CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest"
