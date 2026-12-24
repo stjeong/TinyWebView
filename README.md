@@ -84,9 +84,10 @@ TinyWebView.exe 문서.html
 ### WinForms
 
 1. 다음 중 하나를 고릅니다.
+   - **NuGet 패키지 (가장 간단)**: `dotnet add package TinyWebView`. `TinyWebViewHost.dll`이 참조되고, 뷰어 `TinyWebView.exe`도 빌드·배포 출력 폴더에 자동으로 복사되므로 2번은 할 필요가 없습니다.
    - **DLL 참조**: `TinyWebViewHost.dll`(`src/Client/TinyWebViewHost.csproj`의 출력, 파일 하나)을 참조하거나 프로젝트를 `ProjectReference`로 겁니다.
    - **소스 포함**: `src/Client/TinyWebViewHost.cs`와 `src/Client/TinyWebViewProtocol.cs`를 프로젝트에 넣습니다.
-2. 어느 쪽이든 뷰어 `TinyWebView.exe`는 프로그램 옆에 있어야 합니다. `TinyWebView.csproj`를 `ProjectReference`로 걸면 `TinyWebView.exe`가 출력 폴더에 함께 복사됩니다. 그렇게 하지 않으면 단일 파일로 배포한 `TinyWebView.exe` 하나를 프로그램 옆에 둡니다(아래 "단일 파일로 배포" 참고).
+2. DLL이나 소스를 쓰는 경우, 뷰어 `TinyWebView.exe`는 프로그램 옆에 있어야 합니다. `TinyWebView.csproj`를 `ProjectReference`로 걸면 `TinyWebView.exe`가 출력 폴더에 함께 복사됩니다. 그렇게 하지 않으면 단일 파일로 배포한 `TinyWebView.exe` 하나를 프로그램 옆에 둡니다(아래 "단일 파일로 배포" 참고).
 3. `TinyWebViewHost` 컨트롤을 폼에 올립니다. 컨트롤의 창이 만들어진 뒤 `SetHtml`을 처음 부를 때 뷰어 프로세스가 시작됩니다.
 
 ```csharp
@@ -150,20 +151,24 @@ dotnet publish src\Client\TinyWebViewHost.csproj -c Release
 
 `src\Client\bin\Release\net11.0-windows\publish\TinyWebViewHost.dll` 파일 하나만 만들어집니다(디버그 정보 포함, `deps.json` / `pdb` 없음).
 
-### 릴리스 파일 (zip / msix)
+### 릴리스 파일 (zip / msix / nupkg)
 
 ```powershell
 pwsh packaging\build-release.ps1 -OutDir artifacts
 ```
 
-`artifacts`에 zip, 서명된 msix, (자체 서명이면) cer을 만듭니다. Windows SDK(`makeappx.exe`, `signtool.exe`)가 필요합니다.
+`artifacts`에 zip, 서명된 msix, (자체 서명이면) cer, nupkg를 만듭니다. Windows SDK(`makeappx.exe`, `signtool.exe`)가 필요합니다.
 
-GitHub Actions(`.github/workflows/release.yml`)는 push와 pull request마다 같은 스크립트로 빌드해 결과를 워크플로 아티팩트로 남깁니다. csproj의 `<Version>`과 같은 태그(예: `v1.0.5`)를 push하면 GitHub 릴리스를 만들고 파일을 올립니다.
+NuGet 패키지 `TinyWebView.<버전>.nupkg`도 함께 만듭니다. 패키지에는 `TinyWebViewHost.dll`(`lib/`), 단일 파일 `TinyWebView.exe`(`viewer/`), 그리고 exe를 참조한 프로그램의 출력 폴더로 복사하는 `build/TinyWebView.targets`가 들어 있습니다.
+
+GitHub Actions(`.github/workflows/release.yml`)는 push와 pull request마다 같은 스크립트로 빌드해 결과를 워크플로 아티팩트로 남깁니다. `src/TinyWebView.csproj`의 `<Version>`과 같은 태그(예: `v1.0.6`)를 push하면 nuget.org에 패키지를 올리고, GitHub 릴리스를 만들어 파일을 올립니다.
 
 ```powershell
-git tag v1.0.5
-git push origin v1.0.5
+git tag v1.0.6
+git push origin v1.0.6
 ```
+
+nuget.org에 올리려면 저장소 시크릿 `NUGET_API_KEY`(nuget.org에서 만든 API 키)를 설정합니다. 없으면 NuGet 배포는 경고만 남기고 건너뜁니다.
 
 자체 인증서로 서명하려면 저장소 시크릿 `MSIX_CERTIFICATE`(`.pfx`의 base64)와 `MSIX_CERTIFICATE_PASSWORD`를 설정합니다. 없으면 실행할 때마다 자체 서명 인증서(`CN=TinyWebView`)를 만들어 서명합니다.
 

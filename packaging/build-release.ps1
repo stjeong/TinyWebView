@@ -2,6 +2,7 @@
 #   TinyWebView-<ver>-win-x64.zip  TinyWebView.exe (single file), TinyWebViewHost.dll, README.md
 #   TinyWebView-<ver>-x64.msix     signed MSIX package of the viewer
 #   TinyWebView-<ver>.cer          the public certificate, when the package was signed with a self-signed one
+#   TinyWebView.<ver>.nupkg        NuGet package: TinyWebViewHost.dll and TinyWebView.exe
 #
 # Signing: if MSIX_CERTIFICATE (base64 of a .pfx) and MSIX_CERTIFICATE_PASSWORD are set, that certificate
 # is used. Otherwise a self-signed certificate (CN=TinyWebView) is made for this run and removed again.
@@ -42,6 +43,10 @@ $zip = Join-Path $OutDir "TinyWebView-$version-win-x64.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path "$zipDir\*" -DestinationPath $zip
 Write-Host "Created $zip"
+
+# ---- NuGet package (host DLL + viewer exe) ----
+Invoke-Tool dotnet pack src\Client\TinyWebViewHost.csproj -c Release -o $OutDir "-p:ViewerExe=$work\app\TinyWebView.exe" "-p:PackageVersion=$version"
+Write-Host "Created $(Join-Path $OutDir "TinyWebView.$version.nupkg")"
 
 # ---- signing certificate ----
 $pfx = "$work\sign.pfx"

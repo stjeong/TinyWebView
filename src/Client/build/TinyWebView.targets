@@ -1,0 +1,11 @@
+<Project>
+  <!-- From the TinyWebView NuGet package: copies the viewer, TinyWebView.exe, next to the program
+       that references the package. TinyWebViewHost starts it from there by default. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\viewer\TinyWebView.exe"
+          Link="TinyWebView.exe"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+</Project>

@@ -13,7 +13,7 @@
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>TinyWebView</RootNamespace>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <!-- Client\ is also a project of its own (TinyWebViewHost.csproj): keep its build output out. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);Client\bin\**;Client\obj\**;Client\*.csproj</DefaultItemExcludes>
     <ApplicationIcon>TinyWebView.ico</ApplicationIcon>

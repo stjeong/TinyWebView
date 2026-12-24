@@ -11,7 +11,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TinyWebViewClient</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
   </PropertyGroup>
 
   <!-- Single-file output: only TinyWebViewHost.dll (debug info inside it, no deps.json, no pdb). -->
@@ -19,5 +19,35 @@
     <DebugType>embedded</DebugType>
     <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
+
+  <!-- NuGet package "TinyWebView": TinyWebViewHost.dll in lib\, the viewer TinyWebView.exe in viewer\,
+       and build\TinyWebView.targets, which copies the viewer to the output of the program using it.
+       Pack it with the single-file viewer (packaging\build-release.ps1 does this):
+         dotnet pack src\Client\TinyWebViewHost.csproj -c Release -p:ViewerExe=<path>\TinyWebView.exe -p:PackageVersion=<version> -->
+  <PropertyGroup>
+    <PackageId>TinyWebView</PackageId>
+    <Title>TinyWebView</Title>
+    <Authors>stjeong</Authors>
+    <Description>A tiny read-only HTML viewer for WinForms that renders HTML without a browser engine. The TinyWebViewHost control runs the viewer (TinyWebView.exe, included) in its own process and shows it as a child window.</Description>
+    <PackageTags>html;viewer;winforms;webview;renderer</PackageTags>
+    <PackageProjectUrl>https://github.com/stjeong/TinyWebView</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/stjeong/TinyWebView</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="build\TinyWebView.targets" Pack="true" PackagePath="build\;buildTransitive\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\..\packaging\Assets\Square150x150Logo.png" Pack="true" PackagePath="icon.png" Visible="false" />
+    <None Include="$(ViewerExe)" Pack="true" PackagePath="viewer\" Visible="false" Condition="'$(ViewerExe)' != ''" />
+  </ItemGroup>
+
+  <!-- A package without the viewer would not work: refuse to pack one. -->
+  <Target Name="CheckViewerExe" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(ViewerExe)' == '' Or !Exists('$(ViewerExe)')"
+           Text="Set ViewerExe to the published single-file TinyWebView.exe (see packaging\build-release.ps1)." />
+  </Target>
 
 </Project>
